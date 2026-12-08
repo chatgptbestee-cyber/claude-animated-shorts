@@ -127,8 +127,8 @@ const AltglasSet: React.FC<{t: number; stamp?: number; away?: number; whisper?: 
     <Sign x={760} y={1420} w={290} lines={['EINWURFZEITEN', 'Mo–Sa 7–20 Uhr', 'Sonntag: NIE']} stamp={stamp} />
     {clock && (
       <g>
-        <rect x={360} y={760} width={360} height={150} rx={18} fill="#1c1a1d" />
-        <text x={540} y={865} textAnchor="middle" fontFamily="JetBrains Mono" fontWeight={800} fontSize={96} fill={clock === '7:00' ? '#5fe07a' : '#ff6b5f'}>{clock}</text>
+        <rect x={360} y={930} width={360} height={150} rx={18} fill="#1c1a1d" />
+        <text x={540} y={1035} textAnchor="middle" fontFamily="JetBrains Mono" fontWeight={800} fontSize={96} fill={clock === '7:00' ? '#5fe07a' : '#ff6b5f'}>{clock}</text>
       </g>
     )}
     <g transform={`translate(${-320 * away} 0)`}>
@@ -202,7 +202,7 @@ const Coffee: React.FC<{t: number; clock: number; shock?: boolean; silent?: bool
     <g>
       <rect width={1080} height={1920} fill="#e9d9b6" />
       <rect y={1300} width={1080} height={620} fill="#a8835f" />
-      <g transform="translate(540 520)">
+      <g transform="translate(820 780) scale(0.9)">
         <circle r={110} fill="#fff" stroke="#3a3a40" strokeWidth={12} />
         {Array.from({length: 12}).map((_, k) => <rect key={k} x={-3} y={-100} width={6} height={18} fill="#3a3a40" transform={`rotate(${k * 30})`} />)}
         <rect x={-5} y={-62} width={10} height={64} fill="#3a3a40" transform={`rotate(${90 + m * 0.5})`} />
