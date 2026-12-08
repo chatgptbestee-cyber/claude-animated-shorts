@@ -450,5 +450,68 @@
       6,
       7
     ]
+  },
+  "v17": {
+    "slug": "deutschland",
+    "audio": "de",
+    "label": "",
+    "music": "bouncy",
+    "phrases": [
+      "In dieser Stadt ist Rasenmähen am Sonntag schlimmer als ein Banküberfall.",
+      "Das ist Dieter.",
+      "Sandalen mit Tennissocken.",
+      "Sein Dackel auch.",
+      "Sonntag, acht Uhr.",
+      "Die Bäckerei hat nur bis elf offen.",
+      "Die Schlange geht bis zur Kirche.",
+      "Zuhause: sieben Mülltonnen.",
+      "Eine nur für den Joghurtdeckel.",
+      "Dieter will eine Flasche ins Altglas werfen.",
+      "Sonntag. Verboten.",
+      "Er trägt sie wieder heim.",
+      "„Bis morgen.“",
+      "Dreizehn Uhr eins. Mittagsruhe.",
+      "Der Nachbar bohrt ein Loch.",
+      "Dieter schreibt einen Zettel.",
+      "Zwei Seiten. Mit Fußnoten.",
+      "Unterschrift: „Mit freundlichen Grüßen.“",
+      "Auf Deutsch heißt das: Ich hasse dich.",
+      "Fünfzehn Uhr: Kaffee und Kuchen.",
+      "Nicht fünfzehn Uhr zwei.",
+      "Das ist einmal passiert. Neunzehnhundertvierundneunzig.",
+      "Man spricht nicht darüber.",
+      "Elf Grad.",
+      "Dieter sagt: „Grillwetter.“",
+      "Zwanzig Uhr fünfzehn. Tatort.",
+      "Das ganze Land ist still.",
+      "Sogar der Dackel.",
+      "Montag, sechs Uhr neunundfünfzig. Altglascontainer.",
+      "Dieter wartet.",
+      "Sieben Uhr. Klirr.",
+      "Er hat Tränen in den Augen.",
+      "Welches Land kommt als Nächstes?",
+      "Schreib's in die Kommentare.",
+      "Folg mir, damit du deins nicht verpasst."
+    ],
+    "scenes": [
+      0
+    ],
+    "sfx": [
+      [
+        "mower",
+        "Rasenmähen",
+        0
+      ],
+      [
+        "drill",
+        "bohrt",
+        0
+      ],
+      [
+        "glass",
+        "Klirr",
+        0
+      ]
+    ]
   }
 }

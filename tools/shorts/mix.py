@@ -131,6 +131,69 @@ def piano(n, seed=0):
     return lp_fast(wet, 3200)
 
 
+def pluck(f, dur=0.5, decay=7.0, vel=1.0):
+    tt = np.arange(int(dur * SR)) / SR
+    e = np.exp(-tt * decay) * (1 - np.exp(-tt * 400))
+    w = sum(a * np.sin(2 * np.pi * f * k * tt) for k, a in ((1, 1.0), (2, 0.5), (3, 0.25), (4, 0.12)))
+    return (w * e * vel).astype(np.float32)
+
+
+def bouncy(n, bpm=112):
+    """Cheerful oom-pah: bass on 1 and 3, chord stabs on 2 and 4, soft shaker on eighths (I-V-vi-IV)."""
+    rng = np.random.default_rng(3)
+    beat = 60 / bpm
+    chords = [[60, 64, 67], [62, 67, 71], [57, 60, 64], [53, 57, 60]]
+    roots = [48, 43, 45, 41]
+    out = np.zeros(n + SR, np.float32)
+    mf = lambda m: 440 * 2 ** ((m - 69) / 12)
+    k = 0
+    while k * beat * SR < n:
+        bar, b = divmod(k, 4)
+        ch = bar % 4
+        a = int(k * beat * SR)
+        if b in (0, 2):
+            x = pluck(mf(roots[ch] - (0 if b == 0 else -7)), 0.45, 6.0, 0.55)
+        else:
+            x = sum(pluck(mf(m), 0.3, 11.0, 0.22) for m in chords[ch])
+        out[a:a + len(x)] += x[:len(out) - a]
+        for half in (0, 0.5):
+            h = int((k + half) * beat * SR)
+            if h < n:
+                L = int(0.04 * SR)
+                nz = rng.standard_normal(L).astype(np.float32) * np.exp(-np.arange(L) / SR * 90)
+                out[h:h + L] += (nz - lp_fast(nz, 4000)) * 0.05
+        k += 1
+    return out[:n]
+
+
+def sfx_clip(kind):
+    rng = np.random.default_rng(len(kind))
+    if kind == 'glass':
+        L = int(0.9 * SR)
+        tt = np.arange(L) / SR
+        nz = rng.standard_normal(L).astype(np.float32)
+        x = (nz - lp_fast(nz, 2500)) * np.exp(-tt * 9) * 0.8
+        for f in (2300, 3100, 4200, 5300, 6100):
+            x += np.sin(2 * np.pi * f * tt) * np.exp(-tt * (6 + f / 1500)) * 0.18
+        return x.astype(np.float32)
+    if kind == 'drill':
+        L = int(1.0 * SR)
+        tt = np.arange(L) / SR
+        f = 520 + 60 * np.sin(2 * np.pi * 7 * tt)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        x = np.sign(np.sin(ph)) * 0.25 + np.sin(2 * ph) * 0.15
+        env = np.minimum(1, tt / 0.05) * np.minimum(1, (1.0 - tt) / 0.1)
+        return lp_fast((x * env).astype(np.float32), 3500)
+    if kind == 'mower':
+        L = int(1.6 * SR)
+        tt = np.arange(L) / SR
+        ph = 2 * np.pi * 85 * tt
+        x = (2 * ((ph / (2 * np.pi)) % 1) - 1) * (0.7 + 0.3 * np.sin(2 * np.pi * 9 * tt))
+        env = np.minimum(1, tt / 0.1) * np.minimum(1, (1.6 - tt) / 0.3)
+        return lp_fast((x * env * 0.35).astype(np.float32), 1200)
+    return np.zeros(1, np.float32)
+
+
 def place(buf, clip, at):
     a = int(at * SR)
     if a < 0:
@@ -152,7 +215,12 @@ def main():
     voice = voice * (0.12 / (np.sqrt(np.mean(act ** 2)) + 1e-9))
 
     style = sc.get('music', 'pad')
-    music = (0.35 * pad(n, seed=int(key[1:])) + piano(n, seed=int(key[1:]))) if style == 'piano' else pad(n, seed=int(key[1:])) + pulse(n)
+    if style == 'piano':
+        music = 0.35 * pad(n, seed=int(key[1:])) + piano(n, seed=int(key[1:]))
+    elif style == 'bouncy':
+        music = bouncy(n)
+    else:
+        music = pad(n, seed=int(key[1:])) + pulse(n)
     # Duck the music under the voice (fast attack, slow release).
     env = np.abs(voice)
     k = int(0.05 * SR)
@@ -160,12 +228,18 @@ def main():
     env = env / (env.max() + 1e-9)
     duck = 1 - 0.55 * np.clip(env * 3, 0, 1)
     duck = onepole_lp(duck.astype(np.float32), 6)
-    music *= duck * (0.085 if style == 'piano' else 0.17)
+    music *= duck * {'piano': 0.085, 'bouncy': 0.11}.get(style, 0.17)
 
     sfx = np.zeros(n, np.float32)
     phrases = data["phrases"]
     cuts = [phrases[p]["s"] - 0.1 for p in sc["scenes"][1:]]
-    if style != 'piano':
+    clean = lambda w: ''.join(ch for ch in w.lower() if ch.isalpha())
+    for kind, word, occ in sc.get('sfx', []):
+        hits = [w for w in data['words'] if clean(w['w']) == clean(word)]
+        if hits:
+            gain = {'glass': 0.45, 'drill': 0.2, 'mower': 0.22}.get(kind, 0.3)
+            place(sfx, sfx_clip(kind) * gain, hits[min(occ, len(hits) - 1)]['s'] - (0.05 if kind == 'glass' else 0.2))
+    if style not in ('piano', 'bouncy'):
         for i, c in enumerate(cuts):
             place(sfx, whoosh(i), c - 0.3)
         place(sfx, sub_hit(), 0.0)

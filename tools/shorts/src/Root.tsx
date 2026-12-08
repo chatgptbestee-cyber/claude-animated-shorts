@@ -27,6 +27,8 @@ import {V14} from './videos/V14';
 import d14 from './data/v14.json';
 import {V15} from './videos/V15';
 import {V16} from './videos/V16';
+import {V17} from './videos/V17';
+import d17 from './data/v17.json';
 import d16 from './data/v16.json';
 import d15 from './data/v15.json';
 import d6 from './data/v6.json';
@@ -52,6 +54,7 @@ const list: [string, React.FC<{d: Data; sc: Script}>, Data, Script][] = [
   ['V14', V14, d14 as Data, (scripts as any).v14],
   ['V15', V15, d15 as Data, (scripts as any).v15],
   ['V16', V16, d16 as Data, (scripts as any).v16],
+  ['V17', V17, d17 as Data, (scripts as any).v17],
 ];
 
 export const Root: React.FC = () => (
